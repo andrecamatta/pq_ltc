@@ -1,0 +1,185 @@
+# Aggressive bank — heavy maturity transformation, few liquid assets.
+# Same total size (~1050 u.m.) as the stylized bank, but the balance sheet
+# is tilted toward illiquid loans funded by short-term wholesale money.
+# Survives under baseline; breaks under stress.
+
+t0 = 2026-01-01
+
+# -------------------- ASSET HOLDINGS --------------------
+# Only 250 u.m. in liquid securities (vs 450 in the conservative bank).
+# Enough to survive baseline, not enough to survive stress.
+
+[[assets]]
+id = "CASH"
+kind = "treasury"
+market_value = 20.0
+base_haircut = 0.00
+haircut_beta = 0.0
+
+[[assets]]
+id = "TSY_3M"
+kind = "treasury"
+market_value = 30.0
+base_haircut = 0.005
+haircut_beta = 0.3
+
+[[assets]]
+id = "TSY_2Y"
+kind = "treasury"
+market_value = 80.0
+base_haircut = 0.01
+haircut_beta = 0.5
+
+[[assets]]
+id = "TSY_5Y"
+kind = "treasury"
+market_value = 50.0
+base_haircut = 0.02
+haircut_beta = 0.8
+
+[[assets]]
+id = "CORP_BOND"
+kind = "corp_bond"
+market_value = 40.0
+base_haircut = 0.05
+haircut_beta = 1.2
+
+[[assets]]
+id = "EQUITY"
+kind = "equity"
+market_value = 30.0
+base_haircut = 0.15
+haircut_beta = 2.0
+
+# The bulk of the balance sheet is in illiquid loans.
+[[assets]]
+id = "LOAN_BOOK"
+kind = "loan"
+market_value = 800.0
+base_haircut = 0.5
+haircut_beta = 0.0
+
+# -------------------- CONTRACTS --------------------
+
+# Asset side: aggressive lending, long maturities.
+[[contracts]]
+id = "CORP_BULLET_1Y"
+kind = "bullet_loan"
+side = "asset"
+notional = 300.0
+rate = 0.10
+start_date = 2026-01-01
+maturity = 2027-01-01
+payment_freq_months = 6
+amortization = "bullet"
+
+[[contracts]]
+id = "CORP_AMORT_7Y"
+kind = "amortizing_loan"
+side = "asset"
+notional = 300.0
+rate = 0.12
+start_date = 2026-01-01
+maturity = 2033-01-01
+payment_freq_months = 12
+amortization = "level"
+
+[[contracts]]
+id = "MORTGAGE_15Y"
+kind = "mortgage"
+side = "asset"
+notional = 300.0
+rate = 0.09
+start_date = 2026-01-01
+maturity = 2041-01-01
+payment_freq_months = 12
+amortization = "level"
+
+# Large undrawn commitment — a hidden liquidity drain.
+[[contracts]]
+id = "CREDIT_LINE_1Y"
+kind = "credit_line"
+side = "off_balance"
+notional = 150.0
+rate = 0.10
+start_date = 2026-01-01
+maturity = 2027-01-01
+payment_freq_months = 0
+amortization = "none"
+expected_draw_share = 0.3
+
+# Liability side: heavy short-term wholesale funding.
+[[contracts]]
+id = "SIGHT_DEP"
+kind = "sight_deposit"
+side = "liability"
+notional = 300.0
+rate = 0.0
+start_date = 2026-01-01
+maturity = 2036-01-01
+payment_freq_months = 0
+amortization = "none"
+core_share = 0.55
+monthly_runoff = 0.02
+runoff_vol = 0.01
+
+[[contracts]]
+id = "TERM_DEP_1Y"
+kind = "term_deposit"
+side = "liability"
+notional = 100.0
+rate = 0.075
+start_date = 2026-01-01
+maturity = 2027-01-01
+payment_freq_months = 6
+amortization = "bullet"
+
+# Two tranches of interbank funding — the Achilles' heel.
+[[contracts]]
+id = "INTERBANK_3M"
+kind = "interbank_funding"
+side = "liability"
+notional = 300.0
+rate = 0.09
+start_date = 2026-01-01
+maturity = 2026-04-01
+payment_freq_months = 3
+amortization = "bullet"
+
+[[contracts]]
+id = "INTERBANK_6M"
+kind = "interbank_funding"
+side = "liability"
+notional = 150.0
+rate = 0.085
+start_date = 2026-01-01
+maturity = 2026-07-01
+payment_freq_months = 6
+amortization = "bullet"
+
+# Smaller, shorter senior debt.
+[[contracts]]
+id = "SENIOR_3Y"
+kind = "senior_debt"
+side = "liability"
+notional = 50.0
+rate = 0.095
+start_date = 2026-01-01
+maturity = 2029-01-01
+payment_freq_months = 12
+amortization = "bullet"
+
+# Unsecured funding caps — weaker market access than the conservative bank.
+[unsecured_cap]
+overnight = 10.0
+"1w" = 15.0
+"2w" = 20.0
+"1m" = 30.0
+"2m" = 40.0
+"3m" = 50.0
+"6m" = 70.0
+"9m" = 80.0
+"1y" = 100.0
+"2y" = 100.0
+"5y" = 100.0
+">5y" = 100.0

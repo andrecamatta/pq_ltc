@@ -1,0 +1,165 @@
+# Stylized bank reference parameters (Castagna & Fede, Ch. 6 spirit).
+# All amounts in monetary units (u.m.); total ≈ 1000.
+
+t0 = 2026-01-01
+
+[[assets]]
+id = "CASH"
+kind = "treasury"
+market_value = 50.0
+base_haircut = 0.00
+haircut_beta = 0.0
+
+[[assets]]
+id = "TSY_3M"
+kind = "treasury"
+market_value = 80.0
+base_haircut = 0.005
+haircut_beta = 0.3
+
+[[assets]]
+id = "TSY_2Y"
+kind = "treasury"
+market_value = 100.0
+base_haircut = 0.01
+haircut_beta = 0.5
+
+[[assets]]
+id = "TSY_5Y"
+kind = "treasury"
+market_value = 70.0
+base_haircut = 0.02
+haircut_beta = 0.8
+
+[[assets]]
+id = "CORP_BOND"
+kind = "corp_bond"
+market_value = 100.0
+base_haircut = 0.05
+haircut_beta = 1.2
+
+[[assets]]
+id = "EQUITY"
+kind = "equity"
+market_value = 50.0
+base_haircut = 0.15
+haircut_beta = 2.0
+
+# Book-value loans (illiquid) are represented as assets purely for TSAA
+# bookkeeping; they are not eligible for AS/RP.
+[[assets]]
+id = "LOAN_BOOK"
+kind = "loan"
+market_value = 600.0
+base_haircut = 0.5
+haircut_beta = 0.0
+
+# -------------------- CONTRACTS --------------------
+
+# Corporate bullet loans (aggregate).
+[[contracts]]
+id = "CORP_BULLET_2Y"
+kind = "bullet_loan"
+side = "asset"
+notional = 200.0
+rate = 0.095
+start_date = 2026-01-01
+maturity = 2028-01-01
+payment_freq_months = 6
+amortization = "bullet"
+
+[[contracts]]
+id = "CORP_AMORT_5Y"
+kind = "amortizing_loan"
+side = "asset"
+notional = 200.0
+rate = 0.11
+start_date = 2026-01-01
+maturity = 2031-01-01
+payment_freq_months = 12
+amortization = "level"
+
+# Mortgage-like amortizing loans with prepayment option.
+[[contracts]]
+id = "MORTGAGE_10Y"
+kind = "mortgage"
+side = "asset"
+notional = 200.0
+rate = 0.08
+start_date = 2026-01-01
+maturity = 2036-01-01
+payment_freq_months = 12
+amortization = "level"
+
+[[contracts]]
+id = "CREDIT_LINE_1Y"
+kind = "credit_line"
+side = "off_balance"
+notional = 100.0
+rate = 0.095
+start_date = 2026-01-01
+maturity = 2027-01-01
+payment_freq_months = 0
+amortization = "none"
+expected_draw_share = 0.2
+
+[[contracts]]
+id = "SIGHT_DEP"
+kind = "sight_deposit"
+side = "liability"
+notional = 400.0
+rate = 0.0
+start_date = 2026-01-01
+maturity = 2036-01-01
+payment_freq_months = 0
+amortization = "none"
+core_share = 0.7
+monthly_runoff = 0.01
+runoff_vol = 0.005
+
+[[contracts]]
+id = "TERM_DEP_2Y"
+kind = "term_deposit"
+side = "liability"
+notional = 300.0
+rate = 0.07
+start_date = 2026-01-01
+maturity = 2028-01-01
+payment_freq_months = 6
+amortization = "bullet"
+
+[[contracts]]
+id = "INTERBANK_3M"
+kind = "interbank_funding"
+side = "liability"
+notional = 150.0
+rate = 0.085
+start_date = 2026-01-01
+maturity = 2026-04-01
+payment_freq_months = 3
+amortization = "bullet"
+
+[[contracts]]
+id = "SENIOR_5Y"
+kind = "senior_debt"
+side = "liability"
+notional = 100.0
+rate = 0.09
+start_date = 2026-01-01
+maturity = 2031-01-01
+payment_freq_months = 12
+amortization = "bullet"
+
+[unsecured_cap]
+overnight = 30.0
+"1w" = 50.0
+"2w" = 70.0
+"1m" = 100.0
+"2m" = 120.0
+"3m" = 150.0
+"6m" = 200.0
+"9m" = 220.0
+"1y" = 250.0
+"2y" = 250.0
+"5y" = 250.0
+">5y" = 250.0
